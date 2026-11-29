@@ -47,6 +47,16 @@ The site starts even when the host passes no settings:
 - **Admin login:** if `ADMIN_PASSWORD_HASH` isn't set, the first visit to `/admin` opens a one-time setup page. Enter the setup code printed in the server log (look for "one-time setup code"), then choose a username and password. The account is stored (hashed) in the database and the setup page disappears.
 - `GET /healthz` returns `{"ok":true,"database":true|false}` for health checks.
 
+## Villa lead agent at /villa-agent
+
+`shreedash.com/villa-agent` forwards to the villa lead agent app ([real-estate-villa](https://github.com/neelimaannamayi-sudo/real-estate-villa)), which runs on its own host because it is a Python app that must stay on all the time.
+
+1. Deploy real-estate-villa on Render with its `render.yaml`. You get an address like `https://villa-agent.onrender.com`.
+2. In the GoDaddy Node.js app settings (or `.env`), add `VILLA_AGENT_URL=https://villa-agent.onrender.com` and restart the app.
+3. Open `https://shreedash.com/villa-agent/enquire` to check it works.
+
+If `VILLA_AGENT_URL` is missing, the website works exactly as before and `/villa-agent` shows the normal 404 page.
+
 ## AI voice agent
 
 Two parts, both using **Sarvam AI** for listening (saaras), thinking (sarvam-105b) and a natural Indian voice (bulbul):

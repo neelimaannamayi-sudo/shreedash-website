@@ -12,6 +12,7 @@ const bcrypt = require('bcryptjs');
 const db = require('./db');
 const validate = require('./public/validate');
 const voice = require('./lib/voice');
+const { villaProxy } = require('./lib/villa-proxy');
 
 const {
   PORT = 3000,
@@ -99,6 +100,10 @@ async function start() {
   const app = express();
   if (TRUST_PROXY === '1' || (isProd && TRUST_PROXY !== '0')) app.set('trust proxy', 1);
   app.disable('x-powered-by');
+
+  // shreedash.com/villa-agent -> villa lead agent app. Placed before helmet and the body parsers
+  // so the agent's own pages, Twilio webhooks and file uploads pass through unchanged.
+  if (process.env.VILLA_AGENT_URL) app.use(villaProxy(process.env.VILLA_AGENT_URL));
 
   app.use(helmet({
     contentSecurityPolicy: {
